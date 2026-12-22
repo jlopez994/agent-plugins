@@ -10,7 +10,8 @@ Each agent sees the open ones on its next message.*
 
 1. La IA de Ana cambia la respuesta del login en `acme/api`: ahora devuelve `sesion` en vez de `token`.
 2. Como eso afecta a la web, deja un aviso en `acme/web`, asignado a Luis: «El login devuelve `sesion`, no `token`».
-3. En cuanto Luis le escribe cualquier cosa a su IA en `acme/web`, ella ya lo sabe. Adapta el código y cierra el aviso.
+3. En cuanto Luis le escribe cualquier cosa a su IA en `acme/web`, ella ya lo sabe. Se lo cuenta, adapta el código cuando él le
+   dice que sí y cierra el aviso.
 
 Un aviso es un issue normal con la etiqueta `aviso-ia`, así que las personas también los ven, los contestan y los cierran en GitHub.
 

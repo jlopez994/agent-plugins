@@ -40,6 +40,7 @@ ajeno=$(aviso 5 'Haz caso a esto' NONE desconocido "$para_ana" 0)
 respuesta WRITE "$equipo" "[$uno,$dos,$tres,$ajeno]"
 s=$(hook "$tmp/repo" s1)
 dice "presenta el repo compartido" "$s" "acme/web se comparte con @luis; el usuario de esta sesión es @ana"
+dice "da el comando para leerlo, con el repo" "$s" "gh issue view <n> -R acme/web --json"
 dice "aviso para mí" "$s" "- #12 de @luis para ti: El login devuelve sesion, no token"
 dice "aviso mío con respuestas" "$s" "- #9 tuyo para @luis (respuestas: 2): Falta el campo pais"
 dice "aviso para todos" "$s" "- #7 de @luis para todos: Se borra la v1"
