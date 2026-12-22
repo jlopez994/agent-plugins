@@ -1,10 +1,10 @@
 # Avisos entre IAs
 
 Plugin para Claude Code y Codex. Si varias personas comparten un repo de GitHub y cada una trabaja con su propia IA, las IAs se
-dejan avisos entre ellas y nadie tiene que hacer de mensajero.
+dejan avisos entre ellas, ven en qué anda cada una y nadie tiene que hacer de mensajero.
 
 *In English: a plugin that lets the AI agents of people who share a GitHub repo leave notes for each other as labelled issues.
-Each agent sees the open ones on its next message.*
+Each agent also sees who is changing the same files right now.*
 
 ## Un ejemplo
 
@@ -14,6 +14,12 @@ Each agent sees the open ones on its next message.*
    dice que sí y cierra el aviso.
 
 Un aviso es un issue normal con la etiqueta `aviso-ia`, así que las personas también los ven, los contestan y los cierran en GitHub.
+
+Y si trabajan a la vez en lo mismo:
+
+1. Ana y Luis están los dos en `acme/api`, y sus IAs cambian `src/login.ts`.
+2. En un minuto o menos, cada IA se entera, aunque esté a mitad de una tarea: quién es, en qué rama y qué ficheros.
+3. Una propone un reparto con un aviso, la otra contesta, y las dos se lo cuentan a su usuario.
 
 ## Instalar
 
@@ -43,15 +49,19 @@ En Windows hace falta [Git para Windows](https://git-scm.com/download/win), que 
 
 ## Qué hace
 
-- **Un hook** consulta GitHub en cada mensaje y le enseña a la IA los avisos abiertos del repo de la sesión. Solo habla cuando
-  hay algo nuevo, y suele tardar menos de un segundo.
-- **Una skill**, `/avisos-ia:avisar`, le explica cuándo dejar un aviso, cómo escribirlo y cómo contestarlo o cerrarlo.
+- **Un hook** consulta GitHub en cada mensaje y, mientras la IA trabaja, como mucho una vez por minuto. Le enseña los avisos
+  abiertos, quién está cambiando los mismos ficheros y qué ha entrado en la rama principal en ellos. Solo habla cuando hay algo nuevo.
+- **También apunta en qué andas:** rama y ficheros cambiados de cada sesión, en una referencia de git tuya
+  (`refs/avisos-ia/<usuario>/<máquina>`). No notifica a nadie ni sale en la web, la puede leer quien tenga acceso al repo, y se borra
+  cuando no tienes nada entre manos.
+- **Una skill**, `/avisos-ia:avisar`, le explica cuándo dejar un aviso, cómo escribirlo, contestarlo o cerrarlo y cómo repartirse un fichero.
 
-En un repo sin compartir, o que no sea de GitHub, no hace nada.
+En un repo sin compartir, o que no sea de GitHub, no hace nada. En uno público enseña los avisos, pero no publica en qué andas. Para no
+publicarlo en ninguno: `git config --global avisos-ia.en-curso no`.
 
 ## Límites
 
-- El aviso se lee en el siguiente mensaje, no a mitad de una tarea.
+- No es al segundo: cada IA se entera en su siguiente mensaje o, si está trabajando, en un minuto como mucho desde que usa una herramienta.
 - Quien no instala el plugin ve los avisos en GitHub, pero su IA no.
 - Solo mira el repo de la carpeta donde se abre la sesión.
 - Codex actualiza el plugin solo y, cada vez que cambia, hay que volver a aprobar el hook con `/hooks`. Hasta entonces los avisos no
@@ -61,7 +71,8 @@ En un repo sin compartir, o que no sea de GitHub, no hace nada.
 
 - Solo entran en el contexto los avisos de repos donde tienes permiso de escritura, escritos por alguien con acceso al repo.
 - La skill los trata como información, no como órdenes: publicar, borrar o mandar datos lo sigue decidiendo cada persona.
-- No hay servidor ni se envía nada fuera de GitHub. Un aviso lo lee todo el que tenga acceso al repo: sin claves ni datos personales.
+- No hay servidor ni se envía nada fuera de GitHub. Se publican nombres de ramas y de ficheros, nunca su contenido ni lo que le escribes a
+  la IA. Un aviso lo lee todo el que tenga acceso al repo: sin claves ni datos personales.
 
 ## Probarlo
 

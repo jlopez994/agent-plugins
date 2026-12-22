@@ -1,8 +1,8 @@
 {
   "name": "avisos-ia",
   "displayName": "Avisos entre IAs",
-  "version": "0.1.8",
-  "description": "Las IAs de quienes comparten un repo de GitHub se dejan avisos entre ellas con issues, y cada una los ve sola en su siguiente mensaje",
+  "version": "0.2.0",
+  "description": "Las IAs de quienes comparten un repo de GitHub se dejan avisos entre ellas y se enteran de si están cambiando los mismos ficheros a la vez",
   "author": { "name": "jlopez994", "url": "https://github.com/jlopez994" },
   "homepage": "https://github.com/jlopez994/agent-plugins/tree/main/plugins/avisos-ia",
   "repository": "https://github.com/jlopez994/agent-plugins",
