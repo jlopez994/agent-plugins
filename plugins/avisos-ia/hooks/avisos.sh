@@ -91,19 +91,19 @@ a_json() {
 
 # El último commit de la rama principal en cada fichero que toco, desde donde salió mi rama.
 historia=
+mirados=()
 desde=$(g show -s --format=%cI "$base")
 if [ -n "$mios" ] && [ -n "$desde" ]; then
-  i=0
-  while IFS= read -r f && [ "$i" -lt 20 ]; do
+  while IFS= read -r f && [ "${#mirados[@]}" -lt 20 ]; do
     a_json "$f"
-    historia="$historia f$i: history(first: 1, since: \"$desde\", path: \"$REPLY\") { nodes { oid abbreviatedOid messageHeadline author { name user { login } } } }"
-    i=$((i + 1))
+    historia="$historia f${#mirados[@]}: history(first: 1, since: \"$desde\", path: \"$REPLY\") { nodes { oid abbreviatedOid messageHeadline author { name user { login } } } }"
+    mirados+=("$f")
   done <<< "$mios"
   historia="defaultBranchRef { target { ... on Commit { $historia } } }"
 fi
 
 # shellcheck disable=SC2016 # los $ son de GraphQL y de jq
-salida=$(MIOS=$mios CABEZA=$cabeza gh api graphql -f o="$dueno" -f n="$repo" -f query='
+salida=$(CABEZA=$cabeza gh api graphql -f o="$dueno" -f n="$repo" -f query='
   query($o: String!, $n: String!) {
     viewer { login }
     repository(owner: $o, name: $n) {
@@ -123,14 +123,12 @@ salida=$(MIOS=$mios CABEZA=$cabeza gh api graphql -f o="$dueno" -f n="$repo" -f 
   }' --jq '
   def gente: IN("OWNER", "MEMBER", "COLLABORATOR");
   def hace: (now - .) | if . < 120 then "ahora mismo" elif . < 5400 then "hace \(. / 60 | floor) min" else "hace \(. / 3600 | floor) h" end;
-  def lista: (.[:8] | join(", ")) + (if length > 8 then " y \(length - 8) más" else "" end);
   .data.viewer.login as $yo | .data.repository as $r
-  | (env.MIOS | split("\n") | map(select(. != ""))) as $mios
   | [ $r.enCurso.nodes[0].comments.nodes[]?
       | select((.authorAssociation | gente) and .author.login != $yo)
       | .author.login as $quien
       | .body | split("\n")[] | select(test("^20[0-9]{2}-[0-9]{2}-[0-9]{2}T[0-9:]{8}Z\t")) | split("\t")
-      | {quien: $quien, hora: (.[0] | fromdateiso8601), rama: .[1], ficheros: (.[2:] | map(select(. != "")))}
+      | {quien: $quien, hora: (.[0] | fromdateiso8601), rama: .[1], ficheros: .[2:]}
       | select(.hora > now - 86400)
       | . as $e
       | select(all($r.fusionados.nodes[]; .headRefName != $e.rama or (.mergedAt | fromdateiso8601) < $e.hora))
@@ -149,14 +147,39 @@ salida=$(MIOS=$mios CABEZA=$cabeza gh api graphql -f o="$dueno" -f n="$repo" -f 
         | "A- #\(.number) \($de) para \(if $para == "" then "todos" else $para end)"
           + (if .comments.totalCount > 0 then " (respuestas: \(.comments.totalCount))" else "" end)
           + ": \(.title)"),
-      ($otros[] | "T- @\(.quien), rama \(.rama) (\(.hora | hace)): \(.ficheros | lista)"),
-      ($otros[] | . as $e | [$e.ficheros[] | select(IN($mios[]))] | select(length > 0)
-        | "S- @\($e.quien), rama \($e.rama): \(lista)"),
+      ($otros[] | "T" + ([.quien, .rama, (.hora | hace)] + .ficheros | join("\t"))),
       (($r.defaultBranchRef.target // {}) | to_entries[] | select(.key | test("^f[0-9]+$"))
-        | $mios[.key[1:] | tonumber] as $f | .value.nodes[0] // empty
-        | "H\(.oid)\t- \($f): \(.abbreviatedOid) de \(if .author.user.login == $yo then "tu usuario" elif .author.user then "@" + .author.user.login else .author.name end), «\(.messageHeadline)»")
+        | .key[1:] as $i | .value.nodes[0] // empty
+        | "H\(.oid) \($i) \(.abbreviatedOid) de \(if .author.user.login == $yo then "tu usuario" elif .author.user then "@" + .author.user.login else .author.name end), «\(.messageHeadline)»")
     else empty end' 2>/dev/null) || fallo "gh no puede leerlo. Se comprueba con «gh auth status» y «gh repo view $dueno/$repo»."
 rm -f "$estado/error"
+
+# Los primeros ocho, y cuántos más hay.
+lista() {
+  REPLY=$1
+  local n=1 f
+  shift
+  for f; do
+    n=$((n + 1))
+    [ "$n" -gt 8 ] || REPLY="$REPLY, $f"
+  done
+  [ "$n" -le 8 ] || REPLY="$REPLY y $((n - 8)) más"
+}
+# De otra persona: quién, rama, hace cuánto y sus ficheros. Se compara aquí y no en jq, que en Windows estropea las tildes.
+de_otra_persona() {
+  local quien=$1 rama_suya=$2 hace=$3 f
+  local comunes=()
+  shift 3
+  [ $# -gt 0 ] || return
+  lista "$@"
+  trabajo="$trabajo- @$quien, rama $rama_suya ($hace): $REPLY"$'\n'
+  for f; do
+    case $'\n'$mios$'\n' in *$'\n'"$f"$'\n'*) comunes+=("$f") ;; esac
+  done
+  [ "${#comunes[@]}" -gt 0 ] || return
+  lista "${comunes[@]}"
+  choques="$choques- @$quien, rama $rama_suya: $REPLY"$'\n'
+}
 
 yo='' otros='' privado='' numero='' ya_fusionada='' avisos='' trabajo='' choques='' entrado=''
 while IFS= read -r linea; do
@@ -168,9 +191,11 @@ while IFS= read -r linea; do
     E*) numero=$v ;;
     F*) ya_fusionada=1 ;;
     A*) avisos=$avisos$v$'\n' ;;
-    T*) trabajo=$trabajo$v$'\n' ;;
-    S*) choques=$choques$v$'\n' ;;
-    H*) g merge-base --is-ancestor "${v%%$'\t'*}" HEAD || entrado=$entrado${v#*$'\t'}$'\n' ;;
+    T*) IFS=$'\t' read -ra partes <<< "$v" && de_otra_persona "${partes[@]}" ;;
+    H*)
+      read -r oid i resto <<< "$v"
+      g merge-base --is-ancestor "$oid" HEAD || entrado="$entrado- ${mirados[i]}: $resto"$'\n'
+      ;;
   esac
 done <<< "$salida"
 if [ -z "$otros$avisos" ]; then
