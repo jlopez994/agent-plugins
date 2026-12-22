@@ -38,6 +38,7 @@ claude plugin update <plugin>@jlopez994
 2. Su entrada en `.claude-plugin/marketplace.json`, con `"source": "./plugins/<nombre>"`, y su fila en la tabla de arriba.
 3. `claude plugin validate --strict .` y `claude plugin validate --strict plugins/<nombre>`.
 
-Al cambiar un plugin, sube `version` en su `plugin.json`: sin eso nadie recibe la actualización.
+Al cambiar un plugin, sube `version` en su `plugin.json`: sin eso no se actualiza en Claude Code. En Codex cualquier cambio en la
+carpeta de un plugin, también en su README, obliga a todos a volver a aprobar sus hooks: mejor pocos cambios y juntos.
 
 Aquí todo es público, también el historial, los PRs y los issues: nada de claves ni nombres de proyectos privados.
