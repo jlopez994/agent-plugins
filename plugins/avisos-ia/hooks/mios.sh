@@ -12,8 +12,8 @@ remota=$(g rev-parse --abbrev-ref '@{push}')
 case $remota in origin/*) remota=${remota#origin/} ;; *) remota=$rama ;; esac
 # La rama a la que va mi PR, si hay uno abierto y solo lleva commits míos. Lo dice GitHub en cada consulta.
 pr=$curso/pr-${remota//\//_}
-# Con qué correo firma git mis commits, entre < y >. Puede no estar en user.email.
-firma=$(g var GIT_COMMITTER_IDENT)
+# Con qué correo firma git mis commits, entre < y >. Puede no estar en user.email; y sin user.name, git no lo dice.
+firma=$(g var GIT_COMMITTER_IDENT) || firma="<$(g config user.email)>"
 firma=${firma#*<}
 firma="<${firma%%>*}>"
 

@@ -45,6 +45,11 @@ curso=$(haciendo 30 feat/luis '\tsrc/login.ts')
 fusionados='{"headRefName":"feat/luis","headRefOid":"0000000","mergedAt":"'$(jq -nr 'now - 60 | floor | todate')'"}'; respuesta
 no_dice "lo ya fusionado no cuenta" "$(hook "$tmp/repo" c6)" "feat/luis"
 
+fusionados=''; respuesta
+git -C "$tmp/repo" config user.useConfigOnly true
+dice "sin nombre en git, también sabe qué es mío" "$(GIT_CONFIG_GLOBAL=/dev/null GIT_CONFIG_SYSTEM=/dev/null hook "$tmp/repo" c7 >/dev/null; cat "$CLAUDE_PLUGIN_DATA/en-curso/acme-web/entradas/c7")" "src/login.ts"
+git -C "$tmp/repo" config --unset user.useConfigOnly
+
 echo "== lo que entra en la rama principal"
 curso='' fusionados=''
 commit() { printf '{"__typename":"Commit","f0":{"nodes":[{"oid":"%s","abbreviatedOid":"abc1234","messageHeadline":"fix: login","author":{"name":"Luis","user":{"login":"luis"}}}]},"f1":{"nodes":[]}}' "$1"; }
