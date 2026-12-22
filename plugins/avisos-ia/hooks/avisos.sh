@@ -107,7 +107,7 @@ if [ -n "$mios" ] && [ -n "$base" ] && [ "$(g rev-parse --is-shallow-repository)
     a_json "$f"
     historia="$historia f${#mirados[@]}: history(first: 1, path: \"$REPLY\") { nodes { oid abbreviatedOid messageHeadline author { name user { login } } } }"
     mirados+=("$f")
-  done < <(g ls-tree -r --name-only "$base" -- "${todos[@]}")
+  done < <({ g ls-tree -r --name-only "$base" -- "${todos[@]}"; g ls-tree -r --name-only "$principal" -- "${todos[@]}"; } | LC_ALL=C sort -u)
   [ -z "$historia" ] || historia="defaultBranchRef { target { ... on Commit { $historia } } }"
 fi
 
@@ -167,6 +167,11 @@ salida=$(CABEZA=$cabeza gh api graphql -f o="$dueno" -f n="$repo" -f query='
         | "H\(.oid) \($i) \(.abbreviatedOid) de \(if .author.user.login == $yo then "tu usuario" elif .author.user then "@" + .author.user.login else .author.name end), «\(.messageHeadline)»")
     else empty end' 2>/dev/null) || fallo "gh no puede leerlo. Se comprueba con «gh auth status» y «gh repo view $dueno/$repo»."
 rm -f "$estado/error"
+# Sin permiso de escritura no hay nada que contar ni que retirar.
+if [ -z "$salida" ]; then
+  guardar callado 1
+  exit 0
+fi
 
 # Los primeros ocho, y cuántos más hay.
 lista() {
@@ -223,13 +228,12 @@ if [ "$privado" = true ] && [ -n "$otros" ]; then
 else
   # Público, o sin nadie más: no se publica nada, y lo que hubiera se retira hasta que conste borrado.
   echo no > "$curso/compartido"
-  if [ -n "$(cat "$curso/ultimo" 2>/dev/null)" ]; then
-    rm -f "$curso"/entradas/*
-    compartir_luego
-  fi
+  rm -f "$curso"/entradas/*
+  por_retirar=$(cat "$curso/ultimo" 2>/dev/null)
+  [ -z "$por_retirar" ] || compartir_luego
 fi
 if [ -z "$otros$avisos" ]; then
-  guardar callado 1
+  [ -n "${por_retirar:-}" ] || guardar callado 1
   exit 0
 fi
 
@@ -262,5 +266,5 @@ if [ -n "$texto" ] && [ "$evento" = PostToolUse ]; then
 else
   printf '%s' "$texto"
 fi
-[ -z "$primera" ] || find "$datos/sesiones" "$datos/en-curso" -type f ! -name maquina -mtime +30 -delete 2>/dev/null
+[ -z "$primera" ] || find "$datos/sesiones" "$datos/en-curso" -type f ! -name maquina ! -name yo ! -name ultimo -mtime +30 -delete 2>/dev/null
 exit 0

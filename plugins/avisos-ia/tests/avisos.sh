@@ -53,6 +53,13 @@ s=$(hook "$tmp/repo" e1)
 dice "avisa de un cambio que no tengo" "$s" "- src/login.ts: abc1234 de @luis, «fix: login»"
 dice "pregunta por mis ficheros" "$(cat "$LLAMADAS")" 'path: "src/login.ts"'
 no_dice "no por los nuevos, que allí no están" "$(cat "$LLAMADAS")" 'path: "src/nuevo año.ts"'
+# Otra persona ha subido un fichero que yo también he creado.
+(cd "$tmp/repo" && arbol=$(git rev-parse HEAD^{tree}) && b=$(echo suyo | git hash-object -w --stdin) &&
+  export GIT_INDEX_FILE=$tmp/indice && git read-tree "$arbol" && git update-index --add --cacheinfo "100644,$b,src/nuevo año.ts" &&
+  git update-ref refs/remotes/origin/main "$(git_ commit-tree -p HEAD~1 -m suyo "$(git write-tree)")")
+: > "$LLAMADAS"; hook "$tmp/repo" e5 >/dev/null
+dice "si otra persona ha subido uno igual, sí" "$(cat "$LLAMADAS")" 'path: "src/nuevo año.ts"'
+git -C "$tmp/repo" update-ref refs/remotes/origin/main HEAD~1
 historia=$(commit "$(git -C "$tmp/repo" rev-parse HEAD~1)"); respuesta
 no_dice "si ya lo tengo, calla" "$(hook "$tmp/repo" e2)" "abc1234"
 historia=$(commit 1111111111111111111111111111111111111111)
@@ -85,9 +92,9 @@ permiso=READ avisos=$uno; respuesta
 calla "sin permiso de escritura" "$(hook "$tmp/repo" s2)"
 permiso=ADMIN equipo=$para_ana avisos=''; respuesta
 calla "en un repo de una sola persona" "$(hook "$tmp/repo" s3)"
-: > "$LLAMADAS"
+sleep 1.5; hook "$tmp/repo" s3 >/dev/null; sleep 0.5; : > "$LLAMADAS"
 hook "$tmp/repo" s3 >/dev/null
-calla "y ya no vuelve a preguntar a GitHub" "$(cat "$LLAMADAS")"
+calla "y, retirado lo suyo, ya no vuelve a preguntar a GitHub" "$(cat "$LLAMADAS")"
 rm "$RESPUESTA"
 dice "si gh falla, lo dice" "$(hook "$tmp/repo" s4)" "No se han podido leer los avisos de acme/web"
 calla "pero una sola vez" "$(hook "$tmp/repo" s4)"
