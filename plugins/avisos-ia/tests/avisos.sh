@@ -47,7 +47,7 @@ no_dice "lo ya fusionado no cuenta" "$(hook "$tmp/repo" c6)" "feat/luis"
 
 fusionados=''; respuesta
 git -C "$tmp/repo" config user.useConfigOnly true
-dice "sin nombre en git, también sabe qué es mío" "$(GIT_CONFIG_GLOBAL=/dev/null GIT_CONFIG_SYSTEM=/dev/null hook "$tmp/repo" c7 >/dev/null; cat "$CLAUDE_PLUGIN_DATA/en-curso/acme-web/entradas/c7")" "src/login.ts"
+dice "sin nombre en git, también sabe qué es mío" "$(GIT_CONFIG_GLOBAL=/dev/null GIT_CONFIG_SYSTEM=/dev/null hook "$tmp/repo" c7 >/dev/null; apunte "$tmp/repo")" "src/login.ts"
 git -C "$tmp/repo" config --unset user.useConfigOnly
 
 echo "== lo que entra en la rama principal"
@@ -86,7 +86,7 @@ fusionados='' historia=null; respuesta
   git switch -q --detach origin/main 2>/dev/null; git update-ref refs/remotes/origin/main HEAD; git symbolic-ref refs/remotes/origin/HEAD refs/remotes/origin/main
   git switch -qc Testing && echo t > src/de-luis.ts && git add -A && git -c user.name=luis -c user.email=luis@example.com commit -qm luis &&
   git update-ref refs/remotes/origin/Testing HEAD && git branch -q --set-upstream-to=origin/Testing) >/dev/null 2>&1
-apuntado() { hook "$tmp/equipo" "$1" >/dev/null; cat "$CLAUDE_PLUGIN_DATA/en-curso/acme-web/entradas/$1" 2>/dev/null; }
+apuntado() { hook "$tmp/equipo" "$1" >/dev/null; apunte "$tmp/equipo"; }
 calla "en una rama de todos, lo de los demás no es mío" "$(apuntado r1)"
 echo mio > "$tmp/equipo/src/mio.ts"
 s=$(apuntado r2)
