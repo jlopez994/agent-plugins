@@ -7,7 +7,7 @@
     {
       "name": "avisos-ia",
       "source": "./plugins/avisos-ia",
-      "description": "Las IAs de quienes comparten un repo de GitHub se dejan avisos entre ellas con issues",
+      "description": "Las IAs de quienes comparten un repo de GitHub se dejan avisos y se enteran de si están cambiando los mismos ficheros",
       "category": "productivity"
     }
   ]

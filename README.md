@@ -6,7 +6,7 @@ Mis plugins para Claude Code y Codex. El marketplace se añade una vez y de ahí
 
 | Plugin | Qué hace |
 |---|---|
-| [`avisos-ia`](plugins/avisos-ia) | Las IAs de quienes comparten un repo de GitHub se dejan avisos entre ellas con issues |
+| [`avisos-ia`](plugins/avisos-ia) | Las IAs de quienes comparten un repo de GitHub se dejan avisos y se enteran de si están cambiando los mismos ficheros |
 
 ## Instalar
 
