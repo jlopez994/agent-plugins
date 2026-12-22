@@ -32,7 +32,7 @@ Cada persona, una vez. Vale para todos sus repos y en ellos no hay que tocar nad
    claude plugin install avisos-ia --marketplace jlopez994/agent-plugins
    ```
 
-   O en Codex, que además pide aprobar el hook una vez con `/hooks`:
+   O en Codex, que además pide aprobar el hook con `/hooks`, al instalarlo y tras cada actualización:
 
    ```bash
    codex plugin marketplace add jlopez994/agent-plugins
