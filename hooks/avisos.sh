@@ -12,7 +12,8 @@ dueno=${BASH_REMATCH[2]}
 repo=${BASH_REMATCH[3]%.git}
 
 # Por sesión: la última lista enseñada, `no` (aquí no hay nada que hacer) o `error`.
-datos=${CLAUDE_PLUGIN_DATA:-${TMPDIR:-/tmp}/avisos-ia}
+# Carpeta propia aunque la variable apunte a otro sitio: abajo se borra lo viejo que haya en ella.
+datos=${CLAUDE_PLUGIN_DATA:-${TMPDIR:-/tmp}/avisos-ia}/sesiones
 estado=$datos/$(campo session_id)
 mkdir -p "$datos" 2>/dev/null
 previo=$(cat "$estado" 2>/dev/null)

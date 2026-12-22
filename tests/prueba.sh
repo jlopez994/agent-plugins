@@ -75,12 +75,18 @@ for url in https://github.com/acme/web https://github.com/acme/web.git ssh://git
   dice "entiende $url" "$(hook "$tmp/repo" "u${#url}")" "acme/web se comparte"
 done
 
-# Las carpetas básicas de macOS y de Git Bash no traen gh; las de Ubuntu sí, y ahí no se puede probar.
-export PATH=/usr/bin:/bin:/mingw64/bin
-if command -v gh >/dev/null; then
-  echo "--   sin gh instalado: no se puede probar aquí"
+# Mismo PATH, sin las carpetas que tienen gh. En Ubuntu está en /usr/bin con todo lo demás, y ahí no se puede probar.
+sin_gh=
+IFS=: read -ra carpetas <<< "$PATH"
+for c in "${carpetas[@]}"; do [ -e "$c/gh" ] || [ -e "$c/gh.exe" ] || sin_gh=$sin_gh:$c; done
+if (PATH=${sin_gh#:}; command -v git && command -v cat && ! command -v gh) >/dev/null; then
+  dice "sin gh instalado, lo dice" "$(PATH=${sin_gh#:}; hook "$tmp/repo" s7)" "falta gh"
 else
-  dice "sin gh instalado, lo dice" "$(hook "$tmp/repo" s7)" "falta gh"
+  echo "--   sin gh instalado: no se puede probar aquí"
 fi
+
+mkdir -p "$tmp/ajena" && touch -t 202001010000 "$tmp/ajena/viejo"
+CLAUDE_PLUGIN_DATA=$tmp/ajena hook "$tmp/repo" s8 >/dev/null
+if [ -f "$tmp/ajena/viejo" ]; then echo "ok   no borra nada fuera de su carpeta"; else echo "MAL  ha borrado un fichero ajeno"; fallos=1; fi
 [ "$fallos" = 0 ] && echo "Todo bien."
 exit "$fallos"
