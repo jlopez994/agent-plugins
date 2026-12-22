@@ -1,0 +1,14 @@
+{
+  "$schema": "https://anthropic.com/claude-code/marketplace.schema.json",
+  "name": "avisos-ia",
+  "description": "Avisos entre las IAs de quienes comparten un repo de GitHub",
+  "owner": { "name": "jlopez994" },
+  "plugins": [
+    {
+      "name": "avisos-ia",
+      "source": "./",
+      "description": "Las IAs de quienes comparten un repo de GitHub se dejan avisos entre ellas con issues",
+      "category": "productivity"
+    }
+  ]
+}
