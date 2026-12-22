@@ -46,10 +46,10 @@ calla() { if [ -z "$2" ]; then echo "ok   $1"; else echo "MAL  $1: dice: $2"; fa
 # Lo que publica va en segundo plano: se le da un momento.
 publica() { for _ in 1 2 3 4 5 6 7 8 9 10 11 12 13 14 15 16 17 18 19 20; do grep -q -- "$2" "$LLAMADAS" && break; sleep 0.2; done; dice "$1" "$(cat "$LLAMADAS")" "$2"; }
 
-permiso=WRITE privado=true equipo='[{"login":"ana"},{"login":"luis"}]' avisos='' curso='' fusionados='' historia=null
+permiso=WRITE privado=true equipo='[{"login":"ana"},{"login":"luis"}]' avisos='' curso='' fusionados='' mio='' historia=null
 respuesta() {
-  printf '{"data":{"viewer":{"login":"ana"},"repository":{"viewerPermission":"%s","isPrivate":%s,"assignableUsers":{"nodes":%s},"avisos":{"nodes":[%s]},"r0":%s,"fusionados":{"nodes":[%s]},"principal":{"target":%s}}}}' \
-    "$permiso" "$privado" "$equipo" "$avisos" "${curso:-null}" "$fusionados" "$historia" > "$RESPUESTA"
+  printf '{"data":{"viewer":{"login":"ana"},"repository":{"viewerPermission":"%s","isPrivate":%s,"assignableUsers":{"nodes":%s},"avisos":{"nodes":[%s]},"r0":%s,"fusionados":{"nodes":[%s]},"mio":{"nodes":[%s]},"referencia":{"target":%s}}}}' \
+    "$permiso" "$privado" "$equipo" "$avisos" "${curso:-null}" "$fusionados" "$mio" "$historia" > "$RESPUESTA"
 }
 aviso() { printf '{"number":%s,"title":"%s","authorAssociation":"%s","author":{"login":"%s"},"assignees":{"nodes":%s},"comments":{"totalCount":%s}}' "$@"; }
 # Lo que ha apuntado luis: haciendo <hace cuántos minutos> <rama> <ficheros con \t delante>

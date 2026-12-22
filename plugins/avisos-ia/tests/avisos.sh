@@ -91,16 +91,26 @@ no_dice "y nada más" "$s" "de-luis"
 dice "lo confirmado sin subir, también" "$(apuntado r3)" "src/mio.ts"
 git -C "$tmp/equipo" update-ref refs/remotes/origin/Testing HEAD
 calla "una vez subido a la rama de todos, ya no" "$(apuntado r4)"
-(cd "$tmp/equipo" && git switch -qc fix/x --track origin/Testing && echo x > src/x.ts && git add -A && git_ commit -qm x) >/dev/null 2>&1
+(cd "$tmp/equipo" && git switch -qc fix/x --track origin/Testing && echo x > src/x.ts && echo x > src/otro.ts && git add -A && git_ commit -qm x) >/dev/null 2>&1
 s=$(apuntado r5)
-dice "en una rama que sale de ella, lo mío" "$s" $'fix/x\tsrc/x.ts'
+dice "en una rama que sale de ella, lo mío" "$s" $'fix/x\tsrc/otro.ts\tsrc/x.ts'
 no_dice "sin lo que ya traía" "$s" "de-luis"
 git -C "$tmp/equipo" update-ref refs/remotes/origin/fix/x HEAD
-dice "y sigue siendo mío aunque la suba" "$(apuntado r6)" "src/x.ts"
-(cd "$tmp/equipo" && git update-ref -d refs/remotes/origin/fix/x && git switch -q --detach origin/main && git switch -qC Testing && echo f > src/fusionado.ts && git add -A &&
+mio='{"baseRefName":"Testing","isCrossRepository":false,"author":{"login":"ana"}}'; respuesta; : > "$LLAMADAS"
+dice "con mi PR abierto, lo subido sigue siendo mío" "$(apuntado r6)" "src/x.ts"
+dice "pregunta por el PR de mi rama" "$(cat "$LLAMADAS")" 'headRefName: "fix/x"'
+: > "$LLAMADAS"; apuntado r6 >/dev/null
+dice "y mira lo que entra en la rama a la que va" "$(cat "$LLAMADAS")" 'qualifiedName: "refs/heads/Testing"'
+(cd "$tmp/equipo" && echo w > src/web.ts && git add -A && GIT_COMMITTER_NAME=GitHub GIT_COMMITTER_EMAIL=noreply@github.com git commit -qm "desde la web" && git update-ref refs/remotes/origin/fix/x HEAD) >/dev/null 2>&1
+dice "aunque haya un commit hecho en la web" "$(apuntado r6)" "src/x.ts"
+mio='{"baseRefName":"main","isCrossRepository":false,"author":{"login":"luis"}}'; respuesta
+calla "si el PR es de otra persona, no" "$(apuntado r9)"
+mio=''; respuesta
+calla "ni cuando ya no está abierto" "$(apuntado r6)"
+(cd "$tmp/equipo" && git switch -qC Testing origin/Testing && echo f > src/fusionado.ts && git add -A &&
   GIT_COMMITTER_NAME=GitHub GIT_COMMITTER_EMAIL=noreply@github.com git commit -qm "mi PR" && git update-ref refs/remotes/origin/Testing HEAD) >/dev/null 2>&1
 calla "lo que GitHub fusionó en una rama de todos ya no es trabajo mío" "$(apuntado r7)"
-(cd "$tmp/equipo" && echo l > src/reescrito.ts && git add -A && git -c user.name=luis -c user.email=luis@example.com commit -qm "de luis, reescrito") >/dev/null 2>&1
+(cd "$tmp/equipo" && echo l > src/reescrito.ts && git add -A && git -c user.name=joana -c user.email=joana@example.com commit -qm "de joana, reescrito") >/dev/null 2>&1
 calla "ni un commit de otra persona que solo está en mi copia" "$(apuntado r8)"
 
 echo "== mientras la IA trabaja"
