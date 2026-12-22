@@ -58,12 +58,16 @@ El plugin publica solo en qué rama y ficheros anda cada sesión, y avisa cuando
 
 1. Mira si su rama está subida: `git fetch origin <rama>` y `git diff origin/<principal>...FETCH_HEAD -- <fichero>`. Si su cambio no
    choca con el tuyo, sigue y tenlo en cuenta.
-2. Si choca, o no se puede ver, déjale un aviso ya, sin esperar a terminar: qué estás cambiando en ese fichero, para qué y cómo
-   propones repartirlo. Mientras contesta, avanza con lo que no choca y deja ese fichero para el final.
-3. Si el aviso es para ti, contéstalo en cuanto lo veas con `gh issue comment`: qué llevas hecho ahí y si aceptas el reparto. Salvo
-   que haya un motivo, vale lo que proponga el primer aviso: así no cedéis los dos ni seguís los dos.
-4. Quien acaba primero lo sube y lo dice en el aviso. La otra parte trae la rama principal, integra el cambio y cierra el aviso.
-5. Cuéntaselo a tu usuario en una frase. Pregúntale solo si el reparto cambia lo que te ha pedido.
+2. Si choca, o no se puede ver, repartíoslo ya, sin esperar a terminar. Mira antes con `gh issue list` si te acaba de dejar un aviso
+   sobre esto: si lo hay, contesta en ese. Si no, déjale tú uno: qué estás cambiando en ese fichero, para qué, y quién propones que
+   suba primero. Mientras contesta, avanza con lo que no choca.
+3. Vale el reparto del aviso de número más bajo. Si se cruzan dos, quien dejó el más alto lo cierra y sigue el otro; quien dejó el más
+   bajo mantiene el suyo, aunque ya haya leído el otro. Si no, os cedéis el paso a la vez.
+4. A quien le toca primero sube lo suyo y, cuando el push haya entrado, lo dice en el aviso. La otra parte no sube nada hasta entonces;
+   después trae la rama principal, integra el cambio, sube lo suyo y cierra el aviso.
+5. No te quedes esperando. Si nadie ha contestado cuando acabas lo demás, sube lo tuyo y dilo en el aviso: integra quien llega después.
+   Si acordasteis que la otra parte va primero y aún no ha subido, deja lo tuyo en tu copia y cuéntaselo a tu usuario.
+6. Cuéntaselo a tu usuario en una frase. Pregúntale solo si el reparto cambia lo que te ha pedido.
 
 Si lo que ha entrado ya está en la rama principal, no hace falta aviso: tráelo e intégralo antes de seguir con ese fichero.
 
