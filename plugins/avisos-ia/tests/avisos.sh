@@ -23,23 +23,25 @@ dice "enseña lo nuevo a mitad de sesión" "$s" "- #13 de @luis para ti: Nuevo"
 no_dice "no repite la presentación" "$s" "se comparte con"
 
 echo "== si tocáis lo mismo"
-avisos=''
-curso=$(haciendo luis MEMBER 4 feat/luis '\tsrc/login.ts\tsrc/api.ts'); respuesta
+avisos=''; sleep 1.1
+: > "$LLAMADAS"
+curso=$(haciendo 4 feat/luis '\tsrc/login.ts\tsrc/api.ts'); respuesta
 s=$(hook "$tmp/repo" c1)
 dice "ve en qué anda la otra persona" "$s" "- @luis, rama feat/luis (hace 4 min): src/login.ts, src/api.ts"
 dice "y que tocan el mismo fichero" "$s" "- @luis, rama feat/luis: src/login.ts"
+dice "lee lo de los demás" "$(cat "$LLAMADAS")" 'r0: object(expression: "refs/avisos-ia/luis/ab12")'
+no_dice "lo propio no" "$(cat "$LLAMADAS")" 'refs/avisos-ia/ana/ff00")'
+no_dice "ni un nombre que rompería la consulta" "$(cat "$LLAMADAS")" 'raro"'
 calla "no lo repite en cada mensaje" "$(hook "$tmp/repo" c1)"
-curso=$(haciendo luis MEMBER 3 feat/luis '\tsrc/login.ts\tsrc/nuevo año.ts'); respuesta
+curso=$(haciendo 3 feat/luis '\tsrc/login.ts\tsrc/nuevo año.ts'); respuesta
 dice "avisa si chocan en otro más" "$(hook "$tmp/repo" c1)" "- @luis, rama feat/luis: src/login.ts, src/nuevo año.ts"
-curso=$(haciendo luis MEMBER 4 feat/luis '\tsrc/api.ts'); respuesta
+curso=$(haciendo 4 feat/luis '\tsrc/api.ts'); respuesta
 no_dice "si toca otra cosa, no hay choque" "$(hook "$tmp/repo" c2)" "Ojo:"
-curso=$(haciendo luis MEMBER 1500 feat/luis '\tsrc/login.ts'); respuesta
+curso=$(haciendo 1500 feat/luis '\tsrc/login.ts'); respuesta
 no_dice "olvida lo de hace más de un día" "$(hook "$tmp/repo" c3)" "feat/luis"
-curso=$(haciendo desconocido NONE 4 feat/x '\tsrc/login.ts'); respuesta
-no_dice "no hace caso a quien no tiene acceso" "$(hook "$tmp/repo" c4)" "feat/x"
-curso=$(haciendo ana MEMBER 4 fix/otra '\tsrc/login.ts'); respuesta
-no_dice "no se avisa de lo propio" "$(hook "$tmp/repo" c5)" "fix/otra"
-curso=$(haciendo luis MEMBER 30 feat/luis '\tsrc/login.ts')
+curso=$(haciendo 4 feat/luis '\ta\tb\tc\td\te\tf\tg\th\ti\tj'); respuesta
+dice "resume si son muchos" "$(hook "$tmp/repo" c4)" "a, b, c, d, e, f, g, h y 2 más"
+curso=$(haciendo 30 feat/luis '\tsrc/login.ts')
 fusionados='{"headRefName":"feat/luis","headRefOid":"0000000","mergedAt":"'$(jq -nr 'now - 60 | floor | todate')'"}'; respuesta
 no_dice "lo ya fusionado no cuenta" "$(hook "$tmp/repo" c6)" "feat/luis"
 
@@ -57,7 +59,7 @@ fusionados='{"headRefName":"fix/login","headRefOid":"'$(git -C "$tmp/repo" rev-p
 no_dice "tras fusionar mi rama, tampoco" "$(hook "$tmp/repo" e3)" "abc1234"
 
 echo "== mientras la IA trabaja"
-historia=null fusionados='' curso=$(haciendo luis MEMBER 4 feat/luis '\tsrc/login.ts'); respuesta
+historia=null fusionados='' curso=$(haciendo 4 feat/luis '\tsrc/login.ts'); respuesta
 s=$(hook "$tmp/repo" h1 PostToolUse)
 dice "tras una herramienta contesta en JSON" "$(printf '%s' "$s" | jq -r '.hookSpecificOutput | .hookEventName + " " + .additionalContext')" "- @luis, rama feat/luis: src/login.ts"
 : > "$LLAMADAS"

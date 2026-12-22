@@ -51,8 +51,9 @@ En Windows hace falta [Git para Windows](https://git-scm.com/download/win), que 
 
 - **Un hook** consulta GitHub en cada mensaje y, mientras la IA trabaja, como mucho una vez por minuto. Le enseña los avisos
   abiertos, quién está cambiando los mismos ficheros y qué ha entrado en la rama principal en ellos. Solo habla cuando hay algo nuevo.
-- **También apunta en qué andas:** rama y ficheros cambiados de cada sesión, en un comentario tuyo que se va editando dentro de un issue
-  cerrado, «En curso». Editar no manda notificaciones. Lo ve quien tenga acceso al repo, y caduca en un día.
+- **También apunta en qué andas:** rama y ficheros cambiados de cada sesión, en una referencia de git tuya
+  (`refs/avisos-ia/<usuario>/<máquina>`). No notifica a nadie ni sale en la web, la puede leer quien tenga acceso al repo, y se borra
+  cuando no tienes nada entre manos.
 - **Una skill**, `/avisos-ia:avisar`, le explica cuándo dejar un aviso, cómo escribirlo, contestarlo o cerrarlo y cómo repartirse un fichero.
 
 En un repo sin compartir, o que no sea de GitHub, no hace nada. En uno público enseña los avisos, pero no publica en qué andas. Para no

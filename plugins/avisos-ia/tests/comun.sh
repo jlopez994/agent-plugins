@@ -12,13 +12,15 @@ cat > "$tmp/bin/gh" <<'GH'
 #!/usr/bin/env bash
 printf '%s\n' "$*" | tr '\n' ' ' >> "$LLAMADAS"; echo >> "$LLAMADAS"
 [ -f "$RESPUESTA" ] || exit 1
-for a; do case $a in body=*) printf '%s\n' "${a#body=}" > "$CUERPO" ;; esac; done
+for a; do case $a in content=*) printf '%s\n' "${a#content=}" > "$CUERPO" ;; esac; done
 case "$*" in
   *graphql*) while [ $# -gt 0 ]; do [ "$1" = --jq ] && filtro=$2; shift; done
     jq -r "$filtro" "$RESPUESTA" | tr -d '\r' ;;
-  *PATCH*comments/404*) echo "gh: Not Found (HTTP 404)" >&2; exit 1 ;;
-  *issues/31/comments*) echo 555 ;;
-  *repos/acme/web/issues\ *) echo 31 ;;
+  *matching-refs*) printf 'refs/avisos-ia/ana/ff00\nrefs/avisos-ia/raro"/ab12\nrefs/avisos-ia/luis/ab12\n' ;;
+  *git/blobs*) echo b10b ;;
+  *PATCH*git/refs/avisos-ia*) [ -f "$RESPUESTA.ref" ] || { echo "gh: Reference does not exist (HTTP 422)" >&2; exit 1; } ;;
+  *git/refs*ref=refs/avisos-ia*) touch "$RESPUESTA.ref" ;;
+  *DELETE*) rm -f "$RESPUESTA.ref" ;;
 esac
 GH
 chmod +x "$tmp/bin/gh"
@@ -46,12 +48,12 @@ publica() { for _ in 1 2 3 4 5 6 7 8 9 10 11 12 13 14 15 16 17 18 19 20; do grep
 
 permiso=WRITE privado=true equipo='[{"login":"ana"},{"login":"luis"}]' avisos='' curso='' fusionados='' historia=null
 respuesta() {
-  printf '{"data":{"viewer":{"login":"ana"},"repository":{"viewerPermission":"%s","isPrivate":%s,"assignableUsers":{"nodes":%s},"avisos":{"nodes":[%s]},"enCurso":{"nodes":[%s]},"fusionados":{"nodes":[%s]},"defaultBranchRef":{"target":%s}}}}' \
-    "$permiso" "$privado" "$equipo" "$avisos" "$curso" "$fusionados" "$historia" > "$RESPUESTA"
+  printf '{"data":{"viewer":{"login":"ana"},"repository":{"viewerPermission":"%s","isPrivate":%s,"assignableUsers":{"nodes":%s},"avisos":{"nodes":[%s]},"r0":%s,"fusionados":{"nodes":[%s]},"defaultBranchRef":{"target":%s}}}}' \
+    "$permiso" "$privado" "$equipo" "$avisos" "${curso:-null}" "$fusionados" "$historia" > "$RESPUESTA"
 }
 aviso() { printf '{"number":%s,"title":"%s","authorAssociation":"%s","author":{"login":"%s"},"assignees":{"nodes":%s},"comments":{"totalCount":%s}}' "$@"; }
-# haciendo <quién> <asociación> <hace cuántos minutos> <rama> <ficheros con \t delante>
-haciendo() { printf '{"number":31,"comments":{"nodes":[{"authorAssociation":"%s","author":{"login":"%s"},"body":"Hola\\n```\\n%s\\t%s%s\\n```"}]}}' "$2" "$1" "$(jq -nr "now - $3 * 60 | floor | todate")" "$4" "$5"; }
+# Lo que ha apuntado luis: haciendo <hace cuántos minutos> <rama> <ficheros con \t delante>
+haciendo() { printf '{"text":"%s\\t%s%s\\n"}' "$(jq -nr "now - $1 * 60 | floor | todate")" "$2" "$3"; }
 para_ana='[{"login":"ana"}]' para_luis='[{"login":"luis"}]'
 uno=$(aviso 12 'El login devuelve sesion, no token' MEMBER luis "$para_ana" 0)
 
