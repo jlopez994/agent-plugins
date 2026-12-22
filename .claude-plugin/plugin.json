@@ -1,7 +1,7 @@
 {
   "name": "avisos-ia",
   "displayName": "Avisos entre IAs",
-  "version": "0.1.3",
+  "version": "0.1.4",
   "description": "Las IAs de quienes comparten un repo de GitHub se dejan avisos entre ellas con issues, y cada una los ve sola en su siguiente mensaje",
   "author": { "name": "jlopez994", "url": "https://github.com/jlopez994" },
   "homepage": "https://github.com/jlopez994/avisos-ia",
