@@ -117,7 +117,7 @@ while IFS=/ read -r _ _ quien maquina; do
 done < <(compartido && head -40 "$curso/refs" 2>/dev/null)
 
 a_json "$remota"
-mi_pr="mio: pullRequests(first: 5, states: OPEN, headRefName: \"$REPLY\") { nodes { baseRefName isCrossRepository author { login } } }"
+mi_pr="mio: pullRequests(first: 5, states: OPEN, headRefName: \"$REPLY\") { nodes { baseRefName isCrossRepository author { login } commits(first: 100) { nodes { commit { author { user { login } } } } } } }"
 
 # shellcheck disable=SC2016 # los $ son de GraphQL y de jq
 salida=$(CABEZA=$cabeza gh api graphql -f o="$dueno" -f n="$repo" -f query='
@@ -144,7 +144,10 @@ salida=$(CABEZA=$cabeza gh api graphql -f o="$dueno" -f n="$repo" -f query='
       "O" + ([$r.assignableUsers.nodes[].login | select(. != $yo) | "@" + .] | join(", ")),
       "P" + ($r.isPrivate | tostring),
       ($r.fusionados.nodes[] | select(.headRefOid == env.CABEZA) | "F"),
-      ($r.mio.nodes[] | select(.author.login == $yo and (.isCrossRepository | not)) | "B" + .baseRefName),
+      ($r.mio.nodes[]
+        | select(.author.login == $yo and (.isCrossRepository | not))
+        | select(all(.commits.nodes[]; (.commit.author.user.login // $yo) == $yo))
+        | "B" + .baseRefName),
       ($r.avisos.nodes[]
         | select(.authorAssociation | gente)
         | (if .author.login == $yo then "tuyo" else "de @" + (.author.login // "alguien") end) as $de

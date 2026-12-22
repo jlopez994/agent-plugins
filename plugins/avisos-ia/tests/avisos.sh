@@ -96,15 +96,19 @@ s=$(apuntado r5)
 dice "en una rama que sale de ella, lo mío" "$s" $'fix/x\tsrc/otro.ts\tsrc/x.ts'
 no_dice "sin lo que ya traía" "$s" "de-luis"
 git -C "$tmp/equipo" update-ref refs/remotes/origin/fix/x HEAD
-mio='{"baseRefName":"Testing","isCrossRepository":false,"author":{"login":"ana"}}'; respuesta; : > "$LLAMADAS"
+# un_pr <a qué rama> <quién lo abre> <quién hace su último commit>
+un_pr() { printf '{"baseRefName":"%s","isCrossRepository":false,"author":{"login":"%s"},"commits":{"nodes":[{"commit":{"author":{"user":null}}},{"commit":{"author":{"user":{"login":"%s"}}}}]}}' "$@"; }
+mio=$(un_pr Testing ana ana); respuesta; : > "$LLAMADAS"
 dice "con mi PR abierto, lo subido sigue siendo mío" "$(apuntado r6)" "src/x.ts"
 dice "pregunta por el PR de mi rama" "$(cat "$LLAMADAS")" 'headRefName: "fix/x"'
 : > "$LLAMADAS"; apuntado r6 >/dev/null
 dice "y mira lo que entra en la rama a la que va" "$(cat "$LLAMADAS")" 'qualifiedName: "refs/heads/Testing"'
 (cd "$tmp/equipo" && echo w > src/web.ts && git add -A && GIT_COMMITTER_NAME=GitHub GIT_COMMITTER_EMAIL=noreply@github.com git commit -qm "desde la web" && git update-ref refs/remotes/origin/fix/x HEAD) >/dev/null 2>&1
-dice "aunque haya un commit hecho en la web" "$(apuntado r6)" "src/x.ts"
-mio='{"baseRefName":"main","isCrossRepository":false,"author":{"login":"luis"}}'; respuesta
+dice "también lo editado en la web de GitHub" "$(apuntado r6)" $'src/web.ts\tsrc/x.ts'
+mio=$(un_pr main luis ana); respuesta
 calla "si el PR es de otra persona, no" "$(apuntado r9)"
+mio=$(un_pr main ana luis); respuesta
+calla "ni si lleva commits de más gente, como el de una rama de todos" "$(apuntado r9)"
 mio=''; respuesta
 calla "ni cuando ya no está abierto" "$(apuntado r6)"
 (cd "$tmp/equipo" && git switch -qC Testing origin/Testing && echo f > src/fusionado.ts && git add -A &&

@@ -10,23 +10,23 @@ rama=${rama:-${cabeza:0:7}}
 # Con qué nombre se sube, que casi siempre es el mismo.
 remota=$(g rev-parse --abbrev-ref '@{push}')
 case $remota in origin/*) remota=${remota#origin/} ;; *) remota=$rama ;; esac
-# La rama a la que va mi PR, si hay uno abierto. Lo dice GitHub en cada consulta.
+# La rama a la que va mi PR, si hay uno abierto y solo lleva commits míos. Lo dice GitHub en cada consulta.
 pr=$curso/pr-${remota//\//_}
 # Con qué correo firma git mis commits, entre < y >. Puede no estar en user.email.
 firma=$(g var GIT_COMMITTER_IDENT)
 firma=${firma#*<}
 firma="<${firma%%>*}>"
 
-# Deja en referencia la rama de la que sale mi trabajo y en ajeno lo que ya tienen los demás. Con un PR abierto, lo suyo es mío
-# hasta que se fusione. Sin él, la rama puede ser de todos (main, Testing…): solo es mío lo que aún no he subido.
+# Deja en referencia la rama de la que sale mi trabajo y en ajeno lo que ya tienen los demás. Con un PR mío abierto, todo lo que lleva
+# es mío hasta que se fusione. Sin él, la rama puede ser de todos (main, Testing…): solo es mío lo que he hecho yo y no he subido.
 situar() {
   local sigue
   referencia=$(cat "$pr" 2>/dev/null)
   if [ -n "$referencia" ] && existe "origin/$referencia"; then
-    ajeno=("origin/$referencia")
+    ajeno=("origin/$referencia") hechos_por=()
     return
   fi
-  ajeno=(--remotes=origin)
+  ajeno=(--remotes=origin) hechos_por=(--fixed-strings "--committer=$firma")
   sigue=$(g rev-parse --abbrev-ref '@{upstream}')
   for referencia in "$remota" "${sigue#origin/}" "$(g rev-parse --abbrev-ref origin/HEAD | sed 's#^origin/##')" main master ''; do
     [ -z "$referencia" ] || ! existe "origin/$referencia" || break
@@ -43,6 +43,6 @@ mis_ficheros() {
     g diff --name-only HEAD
     g ls-files --others --exclude-standard
     # Sin ninguna rama subida que conocer, sería toda la historia.
-    [ -z "$referencia" ] || g log --no-merges --fixed-strings --committer="$firma" --name-only --format= HEAD --not ${fusionada:+"$fusionada"} "${ajeno[@]}"
+    [ -z "$referencia" ] || g log --no-merges ${hechos_por[@]+"${hechos_por[@]}"} --name-only --format= HEAD --not ${fusionada:+"$fusionada"} "${ajeno[@]}"
   } | sed '/^$/d' | LC_ALL=C sort -u | head -60
 }
