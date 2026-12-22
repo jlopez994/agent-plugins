@@ -54,7 +54,7 @@ En un repo sin compartir, o que no sea de GitHub, no hace nada.
 - El aviso se lee en el siguiente mensaje, no a mitad de una tarea.
 - Quien no instala el plugin ve los avisos en GitHub, pero su IA no.
 - Solo mira el repo de la carpeta donde se abre la sesión.
-- En Codex se instala, pero el hook aún no está probado.
+- Codex pide volver a aprobar el hook con `/hooks` cuando una actualización lo cambia.
 
 ## Seguridad
 
