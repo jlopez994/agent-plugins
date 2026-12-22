@@ -57,6 +57,15 @@ no_dice "si ya lo tengo, calla" "$(hook "$tmp/repo" e2)" "abc1234"
 historia=$(commit 1111111111111111111111111111111111111111)
 fusionados='{"headRefName":"fix/login","headRefOid":"'$(git -C "$tmp/repo" rev-parse HEAD)'","mergedAt":"'$(jq -nr 'now | floor | todate')'"}'; respuesta
 no_dice "tras fusionar mi rama, tampoco" "$(hook "$tmp/repo" e3)" "abc1234"
+# Tras un merge commit y traer la principal, lo de los demás no es mío.
+(cd "$tmp/repo" && git stash -qu && git switch -q --detach origin/main && echo c > src/ajeno.ts && git add -A && git_ commit -qm ajeno &&
+  git_ merge -q --no-ff fix/login -m fusion && git update-ref refs/remotes/origin/main HEAD)
+: > "$LLAMADAS"; hook "$tmp/repo" e3 >/dev/null
+no_dice "ni se atribuye lo que trae de los demás" "$(cat "$LLAMADAS")" "src/ajeno.ts"
+(cd "$tmp/repo" && git switch -q fix/login && git update-ref refs/remotes/origin/main HEAD~1 && git stash pop -q)
+(cd "$tmp" && git clone -q --depth 1 "file://$tmp/repo" corto && cd corto && git remote set-url origin https://github.com/acme/web.git && echo q > src/login.ts)
+: > "$LLAMADAS"; hook "$tmp/corto" e4 >/dev/null
+no_dice "en un clon sin historia no pregunta por ella" "$(cat "$LLAMADAS")" "history("
 
 echo "== mientras la IA trabaja"
 historia=null fusionados='' curso=$(haciendo 4 feat/luis '\tsrc/login.ts'); respuesta
@@ -81,6 +90,8 @@ calla "y ya no vuelve a preguntar a GitHub" "$(cat "$LLAMADAS")"
 rm "$RESPUESTA"
 dice "si gh falla, lo dice" "$(hook "$tmp/repo" s4)" "No se han podido leer los avisos de acme/web"
 calla "pero una sola vez" "$(hook "$tmp/repo" s4)"
+calla "tras una herramienta, no" "$(hook "$tmp/repo" s9 PostToolUse)"
+dice "aunque sí en el siguiente mensaje" "$(hook "$tmp/repo" s9)" "No se han podido leer"
 equipo='[{"login":"ana"},{"login":"luis"}]' avisos=$uno; respuesta
 dice "y se recupera solo" "$(hook "$tmp/repo" s4)" "#12 de @luis"
 calla "fuera de git" "$(hook "$tmp/nada" s5)"

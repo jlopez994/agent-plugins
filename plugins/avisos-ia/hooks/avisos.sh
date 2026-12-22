@@ -47,25 +47,30 @@ rama=${rama:-${cabeza:0:7}}
 for principal in "$(g rev-parse --abbrev-ref origin/HEAD)" origin/main origin/master; do
   base=$(g merge-base HEAD "$principal") && break
 done
-# Tras fusionar con squash, lo de la rama ya está en la principal aunque sus commits no.
+# Tras fusionar con squash, lo de la rama ya está en la principal aunque sus commits no. Si ya se trajo la principal, la base
+# calculada es posterior y es la buena.
 fusionada=$(leer fusionada)
-[ -n "$fusionada" ] && g merge-base --is-ancestor "$fusionada" HEAD && base=$fusionada
+[ -n "$fusionada" ] && g merge-base --is-ancestor "$fusionada" HEAD && g merge-base --is-ancestor "$base" "$fusionada" && base=$fusionada
 cambiados() { { g diff --name-only "${1:-HEAD}"; g ls-files --others --exclude-standard; } | LC_ALL=C sort -u | head -60; }
 mios=$(cambiados "$base")
 
 # Apunta lo de esta sesión y lo comparte en segundo plano, para no hacer esperar a nadie.
 compartir() { bash "$(dirname "${BASH_SOURCE[0]}")/en-curso.sh" "$dueno/$repo" "$curso" "$espera" "$@" </dev/null >/dev/null 2>&1; }
+# Con la salida cerrada también aquí: si no, quien lanzó el hook lo da por vivo mientras en-curso.sh espera su turno.
+compartir_luego() { (compartir &) </dev/null >/dev/null 2>&1; }
 compartido() { [ "$(cat "$curso/compartido" 2>/dev/null)" = si ]; }
 apuntar() {
   compartido || return
   local entrada_mia
   entrada_mia=$curso/entradas/$(campo session_id)
-  if [ -n "$mios" ] && [ "$(g config --get avisos-ia.en-curso)" != no ]; then
+  if [ "$(g config --get avisos-ia.en-curso)" = no ]; then
+    rm -f "$curso"/entradas/*
+  elif [ -n "$mios" ]; then
     printf '%s\t%s\t%s\n' "$(date -u +%Y-%m-%dT%H:%M:%SZ)" "$rama" "$(printf '%s' "$mios" | tr '\n' '\t')" > "$entrada_mia"
   else
     rm -f "$entrada_mia"
   fi
-  (compartir &)
+  compartir_luego
 }
 if [ "$evento" = Stop ]; then
   apuntar
@@ -74,8 +79,8 @@ fi
 guardar hora "$ahora"
 
 fallo() {
-  [ -f "$estado/error" ] || [ "$evento" = PostToolUse ] ||
-    echo "avisos-ia: No se han podido leer los avisos de $dueno/$repo: $1"
+  [ "$evento" != PostToolUse ] || exit 0
+  [ -f "$estado/error" ] || echo "avisos-ia: No se han podido leer los avisos de $dueno/$repo: $1"
   guardar error 1
   exit 0
 }
@@ -91,14 +96,13 @@ a_json() {
   REPLY=${REPLY//$'\n'/\\n}
 }
 
-# El último commit de la rama principal en cada fichero que toco, desde donde salió mi rama.
+# El último commit de la rama principal en cada fichero que toco; luego se mira si ya lo tengo. En un clon sin historia no se sabe.
 historia=
 mirados=()
-desde=$(g show -s --format=%cI "$base")
-if [ -n "$mios" ] && [ -n "$desde" ]; then
+if [ -n "$mios" ] && [ -n "$base" ] && [ "$(g rev-parse --is-shallow-repository)" != true ]; then
   while IFS= read -r f && [ "${#mirados[@]}" -lt 20 ]; do
     a_json "$f"
-    historia="$historia f${#mirados[@]}: history(first: 1, since: \"$desde\", path: \"$REPLY\") { nodes { oid abbreviatedOid messageHeadline author { name user { login } } } }"
+    historia="$historia f${#mirados[@]}: history(first: 1, path: \"$REPLY\") { nodes { oid abbreviatedOid messageHeadline author { name user { login } } } }"
     mirados+=("$f")
   done <<< "$mios"
   historia="defaultBranchRef { target { ... on Commit { $historia } } }"
@@ -112,7 +116,7 @@ yo=$(cat "$curso/yo" 2>/dev/null)
 while IFS=/ read -r _ _ quien maquina; do
   [ -n "$maquina" ] && [ "$quien" != "$yo" ] || continue
   # Va dentro de la consulta: un nombre con otros caracteres podría cambiarla.
-  case $quien$maquina in *[!A-Za-z0-9-]*) continue ;; esac
+  case $quien$maquina in *[!A-Za-z0-9_-]*) continue ;; esac
   ajenas="$ajenas r${#personas[@]}: object(expression: \"refs/avisos-ia/$quien/$maquina\") { ... on Blob { text } }"
   personas+=("$quien")
 done < <(compartido && head -40 "$curso/refs" 2>/dev/null)
@@ -214,9 +218,16 @@ if [ -n "$ya_fusionada" ]; then
 fi
 
 # En un repo público no se comparte en qué anda nadie.
-if [ "$privado" = true ] && [ -n "$otros" ]; then echo si > "$curso/compartido"; else echo no > "$curso/compartido"; fi
 echo "$yo" > "$curso/yo"
-apuntar
+if [ "$privado" = true ] && [ -n "$otros" ]; then
+  echo si > "$curso/compartido"
+  apuntar
+elif compartido; then
+  # Acaba de dejar de serlo: se retira lo que hubiera.
+  echo no > "$curso/compartido"
+  rm -f "$curso"/entradas/*
+  compartir_luego
+fi
 
 texto=
 decir() { texto="${texto}avisos-ia: $1"$'\n'; }
@@ -247,5 +258,5 @@ if [ -n "$texto" ] && [ "$evento" = PostToolUse ]; then
 else
   printf '%s' "$texto"
 fi
-[ -z "$primera" ] || find "$datos/sesiones" "$datos/en-curso" -type f -mtime +30 -delete 2>/dev/null
+[ -z "$primera" ] || find "$datos/sesiones" "$datos/en-curso" -type f ! -name maquina -mtime +30 -delete 2>/dev/null
 exit 0

@@ -36,10 +36,12 @@ entradas() { find "$dir/entradas" -type f -mmin -1440 -exec cat {} + 2>/dev/null
 sin_hora() { cut -f2- | LC_ALL=C sort; }
 
 publicar() {
-  local sha
+  local sha error
   if [ -z "$1" ]; then
-    gh api -X DELETE "repos/$repo/git/$ref" --silent 2>/dev/null
-    return 0
+    error=$(gh api -X DELETE "repos/$repo/git/$ref" --silent 2>&1) && return 0
+    # Si no existía, también vale; si falla por otra cosa, se reintenta en la próxima.
+    case $error in *"HTTP 404"* | *"HTTP 422"*) return 0 ;; esac
+    return 1
   fi
   sha=$(gh api "repos/$repo/git/blobs" -f content="$1" --jq .sha 2>/dev/null) || return 1
   gh api -X PATCH "repos/$repo/git/$ref" -f sha="$sha" -F force=true --silent 2>/dev/null ||
@@ -62,4 +64,7 @@ while :; do
   guardar publicado "$(date +%s)"
   printf '%s\n' "$actual" | sin_hora > "$dir/ultimo"
 done
+# Sin el candado, que listar tarda y otro puede tener algo que publicar.
+rmdir "$candado" 2>/dev/null
+trap - EXIT
 listar

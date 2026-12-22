@@ -20,7 +20,7 @@ case "$*" in
   *git/blobs*) echo b10b ;;
   *PATCH*git/refs/avisos-ia*) [ -f "$RESPUESTA.ref" ] || { echo "gh: Reference does not exist (HTTP 422)" >&2; exit 1; } ;;
   *git/refs*ref=refs/avisos-ia*) touch "$RESPUESTA.ref" ;;
-  *DELETE*) rm -f "$RESPUESTA.ref" ;;
+  *DELETE*) [ ! -f "$RESPUESTA.sin-red" ] || { echo "error connecting to api.github.com" >&2; exit 1; }; rm -f "$RESPUESTA.ref" ;;
 esac
 GH
 chmod +x "$tmp/bin/gh"
