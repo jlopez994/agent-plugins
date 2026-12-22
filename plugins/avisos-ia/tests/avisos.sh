@@ -108,7 +108,7 @@ dice "con mi PR abierto, lo subido sigue siendo mío" "$(apuntado r6)" "src/x.ts
 dice "pregunta por el PR de mi rama" "$(cat "$LLAMADAS")" 'headRefName: "fix/x"'
 : > "$LLAMADAS"; apuntado r6 >/dev/null
 dice "y mira lo que entra en la rama a la que va" "$(cat "$LLAMADAS")" 'qualifiedName: "refs/heads/Testing"'
-(cd "$tmp/equipo" && echo w > src/web.ts && git add -A && GIT_COMMITTER_NAME=GitHub GIT_COMMITTER_EMAIL=noreply@github.com git commit -qm "desde la web" && git update-ref refs/remotes/origin/fix/x HEAD) >/dev/null 2>&1
+(cd "$tmp/equipo" && echo w > src/web.ts && git add -A && GIT_COMMITTER_NAME=GitHub GIT_COMMITTER_EMAIL=noreply@github.com git_ commit -qm "desde la web" && git update-ref refs/remotes/origin/fix/x HEAD) >/dev/null 2>&1
 dice "también lo editado en la web de GitHub" "$(apuntado r6)" $'src/web.ts\tsrc/x.ts'
 mio=$(un_pr main luis ana); respuesta
 calla "si el PR es de otra persona, no" "$(apuntado r9)"
@@ -117,7 +117,7 @@ calla "ni si lleva commits de más gente, como el de una rama de todos" "$(apunt
 mio=''; respuesta
 calla "ni cuando ya no está abierto" "$(apuntado r6)"
 (cd "$tmp/equipo" && git switch -qC Testing origin/Testing && echo f > src/fusionado.ts && git add -A &&
-  GIT_COMMITTER_NAME=GitHub GIT_COMMITTER_EMAIL=noreply@github.com git commit -qm "mi PR" && git update-ref refs/remotes/origin/Testing HEAD) >/dev/null 2>&1
+  GIT_COMMITTER_NAME=GitHub GIT_COMMITTER_EMAIL=noreply@github.com git_ commit -qm "mi PR" && git update-ref refs/remotes/origin/Testing HEAD) >/dev/null 2>&1
 calla "lo que GitHub fusionó en una rama de todos ya no es trabajo mío" "$(apuntado r7)"
 (cd "$tmp/equipo" && echo l > src/reescrito.ts && git add -A && git -c user.name=joana -c user.email=joana@example.com commit -qm "de joana, reescrito") >/dev/null 2>&1
 calla "ni un commit de otra persona que solo está en mi copia" "$(apuntado r8)"
