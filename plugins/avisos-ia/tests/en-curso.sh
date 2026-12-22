@@ -41,8 +41,13 @@ publica "si el repo pasa a público, retira lo suyo" "DELETE repos/acme/web/git/
 sleep 1.2; rm "$RESPUESTA.sin-red"; : > "$LLAMADAS"; hook "$tmp/repo" p3 >/dev/null
 publica "y lo reintenta hasta que conste" "DELETE repos/acme/web/git/refs/avisos-ia/ana/"
 sleep 1.2; privado=true; respuesta; hook "$tmp/repo" p7 >/dev/null; sleep 0.8
-sleep 1.2; equipo=$para_ana; respuesta; : > "$LLAMADAS"; hook "$tmp/repo" p8 >/dev/null
+permiso=READ; respuesta; hook "$tmp/repo" p9 >/dev/null
+dice "sin permiso no olvida quién soy" "$(cat "$CLAUDE_PLUGIN_DATA/en-curso/acme-web/yo")" "ana"
+sleep 1.2; permiso=WRITE equipo=$para_ana; respuesta; : > "$LLAMADAS"; touch "$RESPUESTA.sin-red"; hook "$tmp/repo" p8 >/dev/null
 publica "también si se queda sin nadie más" "DELETE repos/acme/web/git/refs/avisos-ia/ana/"
+calla "y borra lo apuntado, aunque aún no se haya podido retirar" "$(ls "$CLAUDE_PLUGIN_DATA/en-curso/acme-web/entradas")"
+sleep 1.2; rm "$RESPUESTA.sin-red"; : > "$LLAMADAS"; hook "$tmp/repo" p8 >/dev/null
+publica "y la misma sesión lo reintenta" "DELETE repos/acme/web/git/refs/avisos-ia/ana/"
 equipo='[{"login":"ana"},{"login":"luis"}]' privado=false; respuesta
 sleep 1.2; : > "$LLAMADAS"; hook "$tmp/repo" p3 >/dev/null; sleep 0.8
 no_dice "y ya no comparte nada" "$(cat "$LLAMADAS")" "git/"
