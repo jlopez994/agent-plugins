@@ -13,13 +13,13 @@ Mis plugins para Claude Code y Codex. El marketplace se añade una vez y de ahí
 En Claude Code:
 
 ```bash
-claude plugin install avisos-ia --marketplace jlopez994/plugins
+claude plugin install avisos-ia --marketplace jlopez994/plugins-ia
 ```
 
 En Codex:
 
 ```bash
-codex plugin marketplace add jlopez994/plugins
+codex plugin marketplace add jlopez994/plugins-ia
 codex plugin add avisos-ia@jlopez994
 ```
 
