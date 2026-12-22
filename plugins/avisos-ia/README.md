@@ -29,13 +29,13 @@ Cada persona, una vez. Vale para todos sus repos y en ellos no hay que tocar nad
 2. El plugin, en Claude Code:
 
    ```bash
-   claude plugin install avisos-ia --marketplace jlopez994/plugins-ia
+   claude plugin install avisos-ia --marketplace jlopez994/agent-plugins
    ```
 
    O en Codex, que además pide aprobar el hook una vez con `/hooks`:
 
    ```bash
-   codex plugin marketplace add jlopez994/plugins-ia
+   codex plugin marketplace add jlopez994/agent-plugins
    codex plugin add avisos-ia@jlopez994
    ```
 
