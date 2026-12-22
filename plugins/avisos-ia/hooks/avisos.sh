@@ -3,12 +3,12 @@
 # mismos ficheros y qué ha entrado en la rama principal. Y apunta en qué anda esta sesión, que publica en-curso.sh.
 # Sale siempre con 0: un fallo aquí no puede bloquear el mensaje ni la herramienta.
 
-# Bytes, no letras: la entrada se corta y puede partir una por la mitad. Y sin tocar el índice de git, que otro puede estar usando.
-export LC_ALL=C GIT_OPTIONAL_LOCKS=0
+# Sin tocar el índice de git, que otro puede estar usando. Y sin cambiar el idioma: en Windows estropearía los nombres con tildes.
+export GIT_OPTIONAL_LOCKS=0
 espera=${AVISOS_IA_ESPERA:-60}
 
-# Lo que hace falta va al principio; tras una herramienta, el resto puede ocupar megas.
-entrada=$(head -c 4096; cat >/dev/null)
+# Lo que hace falta va al principio y en ASCII; tras una herramienta, el resto puede ocupar megas.
+entrada=$(head -c 4096 | LC_ALL=C tr -cd '\40-\176'; cat >/dev/null)
 campo() { [[ $entrada =~ \"$1\"[[:space:]]*:[[:space:]]*\"([A-Za-z0-9_-]+)\" ]] && printf '%s' "${BASH_REMATCH[1]}"; }
 evento=$(campo hook_event_name)
 # Un subagente no se lo contaría a quien lleva la sesión.
@@ -50,7 +50,7 @@ done
 # Tras fusionar con squash, lo de la rama ya está en la principal aunque sus commits no.
 fusionada=$(leer fusionada)
 [ -n "$fusionada" ] && g merge-base --is-ancestor "$fusionada" HEAD && base=$fusionada
-cambiados() { { g diff --name-only "${1:-HEAD}"; g ls-files --others --exclude-standard; } | sort -u | head -60; }
+cambiados() { { g diff --name-only "${1:-HEAD}"; g ls-files --others --exclude-standard; } | LC_ALL=C sort -u | head -60; }
 mios=$(cambiados "$base")
 
 # Apunta lo de esta sesión y lo publica en segundo plano, para no hacer esperar a nadie.
@@ -81,7 +81,7 @@ command -v gh >/dev/null 2>&1 || fallo "falta gh (https://cli.github.com) con la
 
 # Deja en REPLY el texto como cadena de JSON, sin las comillas de fuera.
 a_json() {
-  REPLY=$(printf '%s' "$1" | tr -d '\000-\010\013\014\016-\037')
+  REPLY=$(printf '%s' "$1" | LC_ALL=C tr -d '\000-\010\013\014\016-\037')
   REPLY=${REPLY//\\/\\\\}
   REPLY=${REPLY//\"/\\\"}
   REPLY=${REPLY//$'\t'/\\t}

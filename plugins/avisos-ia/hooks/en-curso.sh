@@ -2,7 +2,6 @@
 # Publica en GitHub en qué andan las sesiones de esta máquina en un repo compartido: un comentario propio, que se va editando
 # (editar no notifica a nadie), en un issue cerrado con la etiqueta en-curso-ia. Lo lanza avisos.sh en segundo plano.
 # Uso: en-curso.sh <dueño/repo> <carpeta con las entradas> <segundos entre publicaciones>
-export LC_ALL=C
 repo=$1 dir=$2 espera=$3
 
 # Un solo publicador por repo: el que espera su turno ya publicará lo último de todas las sesiones.
@@ -15,8 +14,8 @@ trap 'rmdir "$candado" 2>/dev/null' EXIT
 leer() { cat "$dir/$1" 2>/dev/null; }
 guardar() { printf '%s\n' "$2" > "$dir/$1"; }
 # Cada entrada es una línea: hora, rama y ficheros, separados por tabuladores.
-entradas() { find "$dir/entradas" -type f -mmin -1440 -exec cat {} + 2>/dev/null | sort -r | head -20; }
-sin_hora() { cut -f2- | sort; }
+entradas() { find "$dir/entradas" -type f -mmin -1440 -exec cat {} + 2>/dev/null | LC_ALL=C sort -r | head -20; }
+sin_hora() { cut -f2- | LC_ALL=C sort; }
 
 publicar() {
   local cuerpo numero comentario error
