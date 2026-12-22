@@ -1,12 +1,12 @@
 {
   "$schema": "https://anthropic.com/claude-code/marketplace.schema.json",
-  "name": "avisos-ia",
-  "description": "Avisos entre las IAs de quienes comparten un repo de GitHub",
+  "name": "jlopez994",
+  "description": "Plugins de jlopez994 para Claude Code y Codex",
   "owner": { "name": "jlopez994" },
   "plugins": [
     {
       "name": "avisos-ia",
-      "source": "./",
+      "source": "./plugins/avisos-ia",
       "description": "Las IAs de quienes comparten un repo de GitHub se dejan avisos entre ellas con issues",
       "category": "productivity"
     }
