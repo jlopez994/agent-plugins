@@ -75,6 +75,34 @@ no_dice "ni se atribuye lo que trae de los demás" "$(cat "$LLAMADAS")" "src/aje
 : > "$LLAMADAS"; hook "$tmp/corto" e4 >/dev/null
 no_dice "en un clon sin historia no pregunta por ella" "$(cat "$LLAMADAS")" "history("
 
+echo "== de quién es cada cambio"
+fusionados='' historia=null; respuesta
+(cd "$tmp" && git clone -q repo equipo 2>/dev/null && cd equipo && git config user.email ana@example.com && git remote set-url origin https://github.com/acme/web.git &&
+  git switch -q --detach origin/main 2>/dev/null; git update-ref refs/remotes/origin/main HEAD; git symbolic-ref refs/remotes/origin/HEAD refs/remotes/origin/main
+  git switch -qc Testing && echo t > src/de-luis.ts && git add -A && git -c user.name=luis -c user.email=luis@example.com commit -qm luis &&
+  git update-ref refs/remotes/origin/Testing HEAD && git branch -q --set-upstream-to=origin/Testing) >/dev/null 2>&1
+apuntado() { hook "$tmp/equipo" "$1" >/dev/null; cat "$CLAUDE_PLUGIN_DATA/en-curso/acme-web/entradas/$1" 2>/dev/null; }
+calla "en una rama de todos, lo de los demás no es mío" "$(apuntado r1)"
+echo mio > "$tmp/equipo/src/mio.ts"
+s=$(apuntado r2)
+dice "lo que no he confirmado, sí" "$s" $'Testing\tsrc/mio.ts'
+no_dice "y nada más" "$s" "de-luis"
+(cd "$tmp/equipo" && git add -A && git_ commit -qm mio)
+dice "lo confirmado sin subir, también" "$(apuntado r3)" "src/mio.ts"
+git -C "$tmp/equipo" update-ref refs/remotes/origin/Testing HEAD
+calla "una vez subido a la rama de todos, ya no" "$(apuntado r4)"
+(cd "$tmp/equipo" && git switch -qc fix/x --track origin/Testing && echo x > src/x.ts && git add -A && git_ commit -qm x) >/dev/null 2>&1
+s=$(apuntado r5)
+dice "en una rama que sale de ella, lo mío" "$s" $'fix/x\tsrc/x.ts'
+no_dice "sin lo que ya traía" "$s" "de-luis"
+git -C "$tmp/equipo" update-ref refs/remotes/origin/fix/x HEAD
+dice "y sigue siendo mío aunque la suba" "$(apuntado r6)" "src/x.ts"
+(cd "$tmp/equipo" && git update-ref -d refs/remotes/origin/fix/x && git switch -q --detach origin/main && git switch -qC Testing && echo f > src/fusionado.ts && git add -A &&
+  GIT_COMMITTER_NAME=GitHub GIT_COMMITTER_EMAIL=noreply@github.com git commit -qm "mi PR" && git update-ref refs/remotes/origin/Testing HEAD) >/dev/null 2>&1
+calla "lo que GitHub fusionó en una rama de todos ya no es trabajo mío" "$(apuntado r7)"
+(cd "$tmp/equipo" && echo l > src/reescrito.ts && git add -A && git -c user.name=luis -c user.email=luis@example.com commit -qm "de luis, reescrito") >/dev/null 2>&1
+calla "ni un commit de otra persona que solo está en mi copia" "$(apuntado r8)"
+
 echo "== mientras la IA trabaja"
 historia=null fusionados='' curso=$(haciendo 4 feat/luis '\tsrc/login.ts'); respuesta
 s=$(hook "$tmp/repo" h1 PostToolUse)
