@@ -29,7 +29,7 @@ export PATH=$tmp/bin:$PATH
 git_() { git -c user.name=ana -c user.email=ana@example.com "$@"; }
 # Un repo en la rama fix/login, que ha cambiado src/login.ts y tiene un fichero nuevo.
 nuevo_repo() {
-  git init -q "$1" && cd "$1" && mkdir src && echo a > src/login.ts && echo b > src/otro.ts && git add -A && git_ commit -qm inicio
+  git init -q "$1" && cd "$1" && git config user.email ana@example.com && mkdir src && echo a > src/login.ts && echo b > src/otro.ts && git add -A && git_ commit -qm inicio
   git remote add origin git@github.com:acme/web.git
   git remote add upstream https://github.com/original/web.git
   git update-ref refs/remotes/origin/main HEAD && git symbolic-ref refs/remotes/origin/HEAD refs/remotes/origin/main
@@ -46,10 +46,10 @@ calla() { if [ -z "$2" ]; then echo "ok   $1"; else echo "MAL  $1: dice: $2"; fa
 # Lo que publica va en segundo plano: se le da un momento.
 publica() { for _ in 1 2 3 4 5 6 7 8 9 10 11 12 13 14 15 16 17 18 19 20; do grep -q -- "$2" "$LLAMADAS" && break; sleep 0.2; done; dice "$1" "$(cat "$LLAMADAS")" "$2"; }
 
-permiso=WRITE privado=true equipo='[{"login":"ana"},{"login":"luis"}]' avisos='' curso='' fusionados='' historia=null
+permiso=WRITE privado=true equipo='[{"login":"ana"},{"login":"luis"}]' avisos='' curso='' fusionados='' mio='' historia=null
 respuesta() {
-  printf '{"data":{"viewer":{"login":"ana"},"repository":{"viewerPermission":"%s","isPrivate":%s,"assignableUsers":{"nodes":%s},"avisos":{"nodes":[%s]},"r0":%s,"fusionados":{"nodes":[%s]},"defaultBranchRef":{"target":%s}}}}' \
-    "$permiso" "$privado" "$equipo" "$avisos" "${curso:-null}" "$fusionados" "$historia" > "$RESPUESTA"
+  printf '{"data":{"viewer":{"login":"ana"},"repository":{"viewerPermission":"%s","isPrivate":%s,"assignableUsers":{"nodes":%s},"avisos":{"nodes":[%s]},"r0":%s,"fusionados":{"nodes":[%s]},"mio":{"nodes":[%s]},"referencia":{"target":%s}}}}' \
+    "$permiso" "$privado" "$equipo" "$avisos" "${curso:-null}" "$fusionados" "$mio" "$historia" > "$RESPUESTA"
 }
 aviso() { printf '{"number":%s,"title":"%s","authorAssociation":"%s","author":{"login":"%s"},"assignees":{"nodes":%s},"comments":{"totalCount":%s}}' "$@"; }
 # Lo que ha apuntado luis: haciendo <hace cuántos minutos> <rama> <ficheros con \t delante>

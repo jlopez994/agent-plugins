@@ -50,7 +50,8 @@ En Windows hace falta [Git para Windows](https://git-scm.com/download/win), que 
 ## Qué hace
 
 - **Un hook** consulta GitHub en cada mensaje y, mientras la IA trabaja, como mucho una vez por minuto. Le enseña los avisos
-  abiertos, quién está cambiando los mismos ficheros y qué ha entrado en la rama principal en ellos. Solo habla cuando hay algo nuevo.
+  abiertos, quién está cambiando los mismos ficheros y qué ha entrado en ellos en la rama a la que va tu PR o, sin PR, en la tuya. Solo
+  habla cuando hay algo nuevo.
 - **También apunta en qué andas:** rama y ficheros cambiados de cada sesión, en una referencia de git tuya
   (`refs/avisos-ia/<usuario>/<máquina>`). No notifica a nadie ni sale en la web, la puede leer quien tenga acceso al repo, y se borra
   cuando no tienes nada entre manos.
