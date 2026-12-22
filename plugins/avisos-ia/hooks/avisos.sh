@@ -96,16 +96,19 @@ a_json() {
   REPLY=${REPLY//$'\n'/\\n}
 }
 
-# El último commit de la rama principal en cada fichero que toco; luego se mira si ya lo tengo. En un clon sin historia no se sabe.
+# El último commit de la rama principal en cada fichero que toco; luego se mira si ya lo tengo. En un clon sin historia no se sabe,
+# y por un fichero que no estaba en ella GitHub la recorrería entera para nada.
 historia=
 mirados=()
 if [ -n "$mios" ] && [ -n "$base" ] && [ "$(g rev-parse --is-shallow-repository)" != true ]; then
+  todos=()
+  while IFS= read -r f; do todos+=("$f"); done <<< "$mios"
   while IFS= read -r f && [ "${#mirados[@]}" -lt 20 ]; do
     a_json "$f"
     historia="$historia f${#mirados[@]}: history(first: 1, path: \"$REPLY\") { nodes { oid abbreviatedOid messageHeadline author { name user { login } } } }"
     mirados+=("$f")
-  done <<< "$mios"
-  historia="defaultBranchRef { target { ... on Commit { $historia } } }"
+  done < <(g ls-tree -r --name-only "$base" -- "${todos[@]}")
+  [ -z "$historia" ] || historia="defaultBranchRef { target { ... on Commit { $historia } } }"
 fi
 
 # En qué andan los demás: la lista de dónde lo apuntan se refresca en segundo plano, salvo que lleve rato sin mirarse.
@@ -208,25 +211,26 @@ while IFS= read -r linea; do
       ;;
   esac
 done <<< "$salida"
-if [ -z "$otros$avisos" ]; then
-  guardar callado 1
-  exit 0
-fi
 if [ -n "$ya_fusionada" ]; then
   guardar fusionada "$cabeza"
   mios=$(cambiados "$cabeza") choques='' entrado=''
 fi
 
-# En un repo público no se comparte en qué anda nadie.
 echo "$yo" > "$curso/yo"
 if [ "$privado" = true ] && [ -n "$otros" ]; then
   echo si > "$curso/compartido"
   apuntar
-elif compartido; then
-  # Acaba de dejar de serlo: se retira lo que hubiera.
+else
+  # Público, o sin nadie más: no se publica nada, y lo que hubiera se retira hasta que conste borrado.
   echo no > "$curso/compartido"
-  rm -f "$curso"/entradas/*
-  compartir_luego
+  if [ -n "$(cat "$curso/ultimo" 2>/dev/null)" ]; then
+    rm -f "$curso"/entradas/*
+    compartir_luego
+  fi
+fi
+if [ -z "$otros$avisos" ]; then
+  guardar callado 1
+  exit 0
 fi
 
 texto=
