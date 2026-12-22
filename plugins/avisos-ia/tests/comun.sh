@@ -46,6 +46,9 @@ calla() { if [ -z "$2" ]; then echo "ok   $1"; else echo "MAL  $1: dice: $2"; fa
 # Lo que publica va en segundo plano: se le da un momento.
 publica() { for _ in 1 2 3 4 5 6 7 8 9 10 11 12 13 14 15 16 17 18 19 20; do grep -q -- "$2" "$LLAMADAS" && break; sleep 0.2; done; dice "$1" "$(cat "$LLAMADAS")" "$2"; }
 
+# Lo apuntado en una carpeta.
+apunte() { cat "$CLAUDE_PLUGIN_DATA/en-curso/acme-web/entradas/$(git -C "$1" rev-parse --show-toplevel | tr -d '\n' | cksum | cut -d' ' -f1)" 2>/dev/null; }
+
 permiso=WRITE privado=true equipo='[{"login":"ana"},{"login":"luis"}]' avisos='' curso='' fusionados='' mio='' historia=null
 respuesta() {
   printf '{"data":{"viewer":{"login":"ana"},"repository":{"viewerPermission":"%s","isPrivate":%s,"assignableUsers":{"nodes":%s},"avisos":{"nodes":[%s]},"r0":%s,"fusionados":{"nodes":[%s]},"mio":{"nodes":[%s]},"referencia":{"target":%s}}}}' \

@@ -14,14 +14,19 @@ no_dice "si nada cambia, no publica" "$(cat "$LLAMADAS")" "git/blobs"
 echo x > "$tmp/repo/src/tercero.ts"
 antes=$(date +%s); s=$(AVISOS_IA_ESPERA=6 hook "$tmp/repo" lento); despues=$(date +%s)
 if [ $((despues - antes)) -lt 4 ]; then echo "ok   el hook no espera a que se publique"; else echo "MAL  el hook ha tardado $((despues - antes)) s"; fallos=1; fi
-sleep 5; rm -f "$CLAUDE_PLUGIN_DATA/en-curso/acme-web/entradas/lento"
+sleep 5
 calla "al acabar el turno no dice nada" "$(hook "$tmp/repo" p1 Stop)"
 publica "pero actualiza su referencia" "PATCH repos/acme/web/git/refs/avisos-ia/ana/"
 dice "con lo nuevo" "$(cat "$CUERPO")" "src/tercero.ts"
 sleep 1.2; nuevo_repo "$tmp/repo2"; hook "$tmp/repo2" p2 >/dev/null; sleep 0.8
-dice "junta las sesiones de la misma máquina" "$(grep -c 'fix/login' "$CUERPO")" "2"
-sleep 1.2; rm "$tmp/repo2/src/nuevo año.ts"; git -C "$tmp/repo2" switch -q --detach origin/main; hook "$tmp/repo2" p2 >/dev/null; sleep 0.8
-dice "y quita la que ya no tiene nada" "$(grep -c 'fix/login' "$CUERPO")" "1"
+dice "junta las carpetas de la misma máquina" "$(grep -c 'fix/login' "$CUERPO")" "2"
+no_dice "sin publicar dónde están" "$(cat "$CUERPO")" "$(basename "$tmp")"
+sleep 1.2; rm "$tmp/repo2/src/nuevo año.ts"; git -C "$tmp/repo2" switch -q --detach origin/main; hook "$tmp/repo2" p2b >/dev/null; sleep 0.8
+dice "y quita la que ya no tiene nada, aunque lo diga otra sesión" "$(grep -c 'fix/login' "$CUERPO")" "1"
+sleep 1.2; nuevo_repo "$tmp/repo3"; hook "$tmp/repo3" p10 >/dev/null; sleep 0.8
+dice "otra carpeta más" "$(grep -c 'fix/login' "$CUERPO")" "2"
+sleep 1.2; rm -rf "$tmp/repo3"; echo w > "$tmp/repo/src/sexto.ts"; hook "$tmp/repo" p1 >/dev/null; sleep 0.8
+dice "deja de contar si se borra" "$(grep -c 'fix/login' "$CUERPO")" "1"
 maquina=$CLAUDE_PLUGIN_DATA/en-curso/maquina; antes=$(cat "$maquina"); touch -t 202001010000 "$maquina"
 hook "$tmp/repo" p5 >/dev/null
 dice "la limpieza no cambia de máquina" "$(cat "$maquina" 2>/dev/null)" "$antes"

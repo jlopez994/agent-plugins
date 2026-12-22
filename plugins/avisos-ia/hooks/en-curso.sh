@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
-# Comparte en qué anda cada sesión de esta máquina en un repo. Va en una referencia de git propia,
-# refs/avisos-ia/<usuario>/<máquina>, que apunta a un texto con una línea por sesión: ni notifica a nadie ni sale en la web.
+# Comparte qué hay a medias en cada carpeta de esta máquina de un repo. Va en una referencia de git propia,
+# refs/avisos-ia/<usuario>/<máquina>, que apunta a un texto con una línea por carpeta: ni notifica a nadie ni sale en la web.
 # Lo lanza avisos.sh en segundo plano.
 # Uso: en-curso.sh <dueño/repo> <carpeta del repo en los datos del plugin> <segundos entre publicaciones> [listar]
 repo=$1 dir=$2 espera=$3
@@ -21,7 +21,7 @@ if [ "${4:-}" = listar ]; then
   exit 0
 fi
 
-# Uno solo por repo: el que espera su turno ya publicará lo último de todas las sesiones.
+# Uno solo por repo: el que espera su turno ya publicará lo último de todas las carpetas.
 candado=$dir/candado
 if ! mkdir "$candado" 2>/dev/null; then
   [ -n "$(find "$candado" -maxdepth 0 -mmin +5 2>/dev/null)" ] || exit 0
@@ -31,8 +31,13 @@ trap 'rmdir "$candado" 2>/dev/null' EXIT
 [ -s "$dir/../maquina" ] || printf '%04x%04x\n' "$RANDOM" "$RANDOM" > "$dir/../maquina"
 ref=refs/avisos-ia/$(leer yo)/$(leer ../maquina)
 
-# Cada entrada es una línea: hora, rama y ficheros, separados por tabuladores.
-entradas() { find "$dir/entradas" -type f -mmin -1440 -exec cat {} + 2>/dev/null | LC_ALL=C sort -r | head -20; }
+# Cada entrada es una línea: carpeta, hora, rama y ficheros, separados por tabuladores. La carpeta no se publica: solo sirve para
+# descartar las que ya no existen, como la copia de trabajo de una rama terminada.
+entradas() {
+  find "$dir/entradas" -type f -mmin -1440 -exec cat {} + 2>/dev/null | while IFS=$'\t' read -r carpeta resto; do
+    [ ! -d "$carpeta" ] || printf '%s\n' "$resto"
+  done | LC_ALL=C sort -r | head -20
+}
 sin_hora() { cut -f2- | LC_ALL=C sort; }
 
 publicar() {

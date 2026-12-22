@@ -45,7 +45,8 @@ fi
 situar
 mios=$(mis_ficheros)
 
-# Apunta lo de esta sesión y lo comparte en segundo plano, para no hacer esperar a nadie.
+# Apunta lo que hay cambiado en esta carpeta y lo comparte en segundo plano, para no hacer esperar a nadie. Va por carpeta y no por
+# sesión: así, la siguiente que se abra en ella corrige lo que dejó una ya cerrada.
 compartir() { bash "$(dirname "${BASH_SOURCE[0]}")/en-curso.sh" "$dueno/$repo" "$curso" "$espera" "$@" </dev/null >/dev/null 2>&1; }
 # Con la salida cerrada también aquí: si no, quien lanzó el hook lo da por vivo mientras en-curso.sh espera su turno.
 compartir_luego() { (compartir &) </dev/null >/dev/null 2>&1; }
@@ -53,11 +54,11 @@ compartido() { [ "$(cat "$curso/compartido" 2>/dev/null)" = si ]; }
 apuntar() {
   compartido || return
   local entrada_mia
-  entrada_mia=$curso/entradas/$(campo session_id)
+  entrada_mia=$curso/entradas/$(printf '%s' "$raiz" | cksum | cut -d' ' -f1)
   if [ "$(g config --get avisos-ia.en-curso)" = no ]; then
     rm -f "$curso"/entradas/*
   elif [ -n "$mios" ]; then
-    printf '%s\t%s\t%s\n' "$(date -u +%Y-%m-%dT%H:%M:%SZ)" "$rama" "$(printf '%s' "$mios" | tr '\n' '\t')" > "$entrada_mia"
+    printf '%s\t%s\t%s\t%s\n' "$raiz" "$(date -u +%Y-%m-%dT%H:%M:%SZ)" "$rama" "$(printf '%s' "$mios" | tr '\n' '\t')" > "$entrada_mia"
   else
     rm -f "$entrada_mia"
   fi
