@@ -52,6 +52,7 @@ historia=$(commit 1111111111111111111111111111111111111111); respuesta
 s=$(hook "$tmp/repo" e1)
 dice "avisa de un cambio que no tengo" "$s" "- src/login.ts: abc1234 de @luis, «fix: login»"
 dice "pregunta por mis ficheros" "$(cat "$LLAMADAS")" 'path: "src/login.ts"'
+no_dice "no por los nuevos, que allí no están" "$(cat "$LLAMADAS")" 'path: "src/nuevo año.ts"'
 historia=$(commit "$(git -C "$tmp/repo" rev-parse HEAD~1)"); respuesta
 no_dice "si ya lo tengo, calla" "$(hook "$tmp/repo" e2)" "abc1234"
 historia=$(commit 1111111111111111111111111111111111111111)

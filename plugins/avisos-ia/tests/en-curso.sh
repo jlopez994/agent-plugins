@@ -35,9 +35,15 @@ publica "si no se pudo borrar, lo reintenta" "DELETE repos/acme/web/git/refs/avi
 git -C "$tmp/repo" config --unset avisos-ia.en-curso
 sleep 1.2; : > "$LLAMADAS"; hook "$tmp/repo" p6 >/dev/null
 publica "vuelve a publicar si lo activas" "git/blobs"
-sleep 1.2; privado=false; respuesta; : > "$LLAMADAS"; echo z > "$tmp/repo/src/quinto.ts"
+sleep 1.2; privado=false; respuesta; : > "$LLAMADAS"; echo z > "$tmp/repo/src/quinto.ts"; touch "$RESPUESTA.sin-red"
 hook "$tmp/repo" p3 >/dev/null
 publica "si el repo pasa a público, retira lo suyo" "DELETE repos/acme/web/git/refs/avisos-ia/ana/"
+sleep 1.2; rm "$RESPUESTA.sin-red"; : > "$LLAMADAS"; hook "$tmp/repo" p3 >/dev/null
+publica "y lo reintenta hasta que conste" "DELETE repos/acme/web/git/refs/avisos-ia/ana/"
+sleep 1.2; privado=true; respuesta; hook "$tmp/repo" p7 >/dev/null; sleep 0.8
+sleep 1.2; equipo=$para_ana; respuesta; : > "$LLAMADAS"; hook "$tmp/repo" p8 >/dev/null
+publica "también si se queda sin nadie más" "DELETE repos/acme/web/git/refs/avisos-ia/ana/"
+equipo='[{"login":"ana"},{"login":"luis"}]' privado=false; respuesta
 sleep 1.2; : > "$LLAMADAS"; hook "$tmp/repo" p3 >/dev/null; sleep 0.8
 no_dice "y ya no comparte nada" "$(cat "$LLAMADAS")" "git/"
 exit "$fallos"
